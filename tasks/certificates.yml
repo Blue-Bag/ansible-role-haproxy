@@ -18,6 +18,9 @@
     owner: "{{ item.owner | default('root') }}"
     group: "{{ item.group | default('root') }}"
     mode: "{{ item.file_mode | default('0400') }}"
+    # only seed a certificate that is missing: acme.sh renews the copy on the server,
+    # so the inventory copy goes stale. Set force: true on an item to replace it.
+    force: "{{ item.force | default(false) }}"
   with_items: "{{ haproxy_ssl_map }}"
   notify: restart haproxy
   tags:
