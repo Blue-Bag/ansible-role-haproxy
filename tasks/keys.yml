@@ -30,23 +30,23 @@
   ansible.builtin.apt:
     name: python-pip
     state: present
-  when: ansible_python.version.major==2 and not python_externally_managed | bool
+  when: ansible_facts['python']['version']['major'] == 2 and not python_externally_managed | bool
 
 - name: Ensure PIP is installed.
   ansible.builtin.apt:
     name: python3-pip
     state: present
-  when: ansible_python.version.major==3 and not python_externally_managed | bool
+  when: ansible_facts['python']['version']['major'] == 3 and not python_externally_managed | bool
 
 - name: Set python pip version
   set_fact:
     pip_executable: 'pip'
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major'] == 2
 
 - name: Set python pip version
   set_fact:
     pip_executable: 'pip3'
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major'] == 3
 
 
 - name: Ensure pip_install_packages are installed.
@@ -57,7 +57,7 @@
     state: "{{ item.state | default(omit) }}"
     executable: "{{ pip_executable }}"
   loop: "{{ pip_install_packages }}"
-  when: ansible_distribution == "Debian" and not python_externally_managed | bool
+  when: ansible_facts['distribution'] == "Debian" and not python_externally_managed | bool
 
 - name: Install required packages | Debian
   apt:
@@ -65,7 +65,7 @@
     state: "{{ item.state }}"
   with_items: "{{ python_package_dependencies }}"
   become: true
-  when: ansible_distribution == "Debian" and python_externally_managed | bool
+  when: ansible_facts['distribution'] == "Debian" and python_externally_managed | bool
 
 - name: Generate an OpenSSL private key for the account
   community.crypto.openssl_privatekey:
